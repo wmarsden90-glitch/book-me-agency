@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>TARTAN MODELS — Estimate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --black: #000;
+  --text: #0a0a0a;
+  --sub: #6e6e73;
+  --muted: #8e8e93;
+  --line: #e5e5e7;
+  --line-strong: #c9c9cd;
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface-2: #f4f4f6;
+  --hover: #f0f0f2;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'ss01', 'ss02';
+  line-height: 1.5;
+  font-size: 15px;
+  overflow-x: hidden;
+}
+.serif { font-family: 'Fraunces', Georgia, serif; font-optical-sizing: auto; }
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; color: inherit; }
+input:focus, textarea:focus, select:focus { outline: none; }
+
+/* ───── HEADER ───── */
+.header {
+  position: sticky;
+  top: 0;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+  z-index: 50;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.4em;
+  color: var(--black);
+}
+.header-meta {
+  font-size: 11px;
+  color: var(--sub);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* ───── PROGRESS BAR ───── */
+.progress {
+  display: flex;
+  gap: 6px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  position: sticky;
+  top: 53px;
+  z-index: 40;
+}
+.progress-step {
+  flex: 1;
+  height: 2px;
+  background: var(--line);
+  border-radius: 1px;
+  transition: background 0.4s ease;
+}
+.progress-step.active { background: var(--black); }
+.progress-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--sub);
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* ───── LAYOUT ───── */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 20px 140px;
+}
+@media (min-width: 768px) {
+  .main { padding: 40px 32px 160px; }
+}
+
+/* ───── WELCOME (HOW IT WORKS) ───── */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 20px 200px;
+  min-height: 100vh;
+  justify-content: center;
+  background: var(--bg);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+.welcome-mark {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.5em;
+  margin-bottom: 48px;
+  color: var(--black);
+}
+.welcome h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: clamp(36px, 8vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+  font-style: italic;
+}
+.welcome h1 strong { font-style: normal; font-weight: 600; }
+.welcome p {
+  font-size: 16px;
+  color: var(--sub);
+  max-width: 480px;
+  line-height: 1.6;
+  margin-bottom: 48px;
+}
+.welcome-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+  max-width: 360px;
+  width: 100%;
+  margin-bottom: 56px;
+}
+.welcome-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.welcome-step:last-child { border-bottom: none; }
+.welcome-step-num {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--muted);
+  min-width: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.welcome-step-text {
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.welcome-step-sub {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 400;
+  margin-top: 2px;
+}
+.welcome-disclaimer {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.welcome-cta {
+  background: var(--black);
+  color: white;
+  border: none;
+  padding: 16px 48px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border-radius: 0;
+  transition: opacity 0.2s;
+  min-width: 240px;
+}
+.welcome-cta:hover { opacity: 0.85; }
+
+/* ───── STEP CONTENT ───── */
+.step-header {
+  margin-bottom: 32px;
+}
+.step-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.step-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.step-title em { font-style: italic; color: var(--sub); font-weight: 300; }
+.step-desc {
+  font-size: 14px;
+  color: var(--sub);
+  margin-top: 12px;
+  line-height: 1.6;
+  max-width: 540px;
+}
+
+/* ───── SECTION ───── */
+.section {
+  margin-bottom: 36px;
+}
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.section-hint {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: -8px;
+  margin-bottom: 16px;
+  font-style: italic;
+}
+
+/* ───── CHIPS (multi-select) ───── */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  padding: 9px 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.005em;
+  transition: all 0.18s ease;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.chip:hover { background: var(--surface); }
+.chip.active {
+  background: var(--black);
+  color: white;
+  border-color: var(--black);
+}
+.chip-category {
+  margin-bottom: 24px;
+}
+.chip-category-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--sub);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+/* ───── SLIDER ───── */
+.slider-row {
+  margin-bottom: 28px;
+}
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+.slider-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.005em;
+}
+.slider-value {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--black);
+  font-variant-numeric: tabular-nums;
+}
+.slider-value-sub {
+  font-size: 11px;
+  color: var(--sub);
+  margin-left: 4px;
+}
+.slider-track {
+  position: relative;
+  padding: 8px 0;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: var(--line-strong);
+  outline: none;
+  border-radius: 1px;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  background: var(--black);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  transition: transform 0.15s ease;
+}
+input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.1); }
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--black);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.slider-tics {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+/* ───── INPUT FIELDS ───── */
+.field {
+  margin-bottom: 20px;
+}
+.field-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.input, .textarea, .select {
+  width: 100%;
+  padding: 14px 0;
+  border: none;
+  border-bottom: 1px solid var(--line-strong);
+  background: transparent;
+  font-size: 16px;
+  color: var(--text);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  border-radius: 0;
+  transition: border-color 0.2s;
+}
+.input::placeholder, .textarea::placeholder { color: var(--muted); }
+.input:focus, .textarea:focus, .select:focus { border-bottom-color: var(--black); }
+.textarea { resize: vertical; min-height: 90px; padding: 14px 0; line-height: 1.5; }
+.select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.5' d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 4px center; padding-right: 24px; cursor: pointer; }
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 540px) {
+  .field-row { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* ───── TOGGLE ROWS ───── */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  gap: 16px;
+}
+.toggle-row:last-child { border-bottom: none; }
+.toggle-info { flex: 1; min-width: 0; }
+.toggle-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.005em;
+}
+.toggle-desc {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+.toggle-switch {
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--line-strong);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.25s ease;
+}
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  transition: transform 0.25s ease;
+}
+.toggle-row.active .toggle-switch { background: var(--black); }
+.toggle-row.active .toggle-switch::after { transform: translateX(18px); }
+
+/* ───── ESTIMATE BREAKDOWN ───── */
+.estimate-card {
+  border: 1px solid var(--line-strong);
+  padding: 28px 24px;
+  margin-bottom: 28px;
+  background: var(--bg);
+}
+@media (min-width: 540px) {
+  .estimate-card { padding: 36px 32px; }
+}
+.estimate-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.estimate-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+}
+.estimate-section {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.estimate-section-name {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.estimate-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 4px 0;
+  font-size: 13px;
+  gap: 16px;
+}
+.estimate-line-name { color: var(--text); flex: 1; }
+.estimate-line-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--text);
+  text-align: right;
+  white-space: nowrap;
+}
+.estimate-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 2px solid var(--black);
+  padding-top: 18px;
+  margin-top: 18px;
+}
+.estimate-total-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--text);
+  text-transform: uppercase;
+}
+.estimate-total-value {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--black);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.estimate-disclaimer {
+  font-size: 11px;
+  color: var(--sub);
+  line-height: 1.6;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* ───── ACTIONS ───── */
+.action-grid {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+@media (min-width: 540px) {
+  .action-grid { grid-template-columns: 1fr 1fr; }
+}
+.btn-primary, .btn-secondary {
+  width: 100%;
+  padding: 16px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border-radius: 0;
+  transition: all 0.2s ease;
+  border: 1px solid var(--black);
+}
+.btn-primary { background: var(--black); color: white; }
+.btn-primary:hover { background: #1a1a1a; }
+.btn-primary:disabled { background: var(--line-strong); border-color: var(--line-strong); cursor: not-allowed; }
+.btn-secondary { background: var(--bg); color: var(--black); }
+.btn-secondary:hover { background: var(--surface); }
+
+/* ───── NEGOTIATION ───── */
+.negotiation-card {
+  border: 1px solid var(--line);
+  padding: 24px;
+  background: var(--surface);
+}
+.negotiation-card .field-label { color: var(--text); }
+.negotiation-card .textarea {
+  background: var(--bg);
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  font-size: 14px;
+}
+.negotiation-card .textarea:focus { border-color: var(--black); }
+
+/* ───── BOTTOM BAR ───── */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid var(--line);
+  padding: 14px 20px;
+  z-index: 50;
+}
+.bottom-bar-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bottom-back {
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--bg);
+  transition: background 0.2s;
+}
+.bottom-back:hover { background: var(--surface); }
+.bottom-total {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bottom-total-label {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.bottom-total-value {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--black);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+.bottom-next {
+  padding: 14px 28px;
+  background: var(--black);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: opacity 0.2s;
+  min-width: 110px;
+}
+.bottom-next:hover { opacity: 0.85; }
+.bottom-next:disabled { background: var(--line-strong); cursor: not-allowed; }
+
+/* ───── FOOTER ───── */
+.footer-text {
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-top: 32px;
+}
+
+/* ───── ANIMATIONS ───── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+  animation: fadeIn 0.4s ease forwards;
+}
+
+/* ───── HIDE SCROLLBAR ───── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+
+/* ───── ESTIMATE REFERENCE ───── */
+.ref-tag {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--sub);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+/* ───── SUCCESS STATE ───── */
+.success-banner {
+  background: var(--black);
+  color: white;
+  padding: 14px 20px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 20px;
+  animation: fadeIn 0.4s ease;
+}
+
+/* ───── HIDDEN ───── */
+.hidden { display: none !important; }
+
+/* ───── ESTIMATE NUMBER ───── */
+.ref-number {
+  font-family: 'Fraunces', serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--sub);
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ WELCOME / HOW IT WORKS ═══════ -->
+<div class="welcome" id="welcomeScreen">
+  <div class="welcome-mark">TARTAN</div>
+  <h1>Project <em>estimate</em></h1>
+  <p>A guide to commercial, broadcast and B2B booking costs based on current market rates.</p>
+
+  <div class="welcome-steps">
+    <div class="welcome-step">
+      <div class="welcome-step-num">01</div>
+      <div>
+        <div class="welcome-step-text">Project Type</div>
+        <div class="welcome-step-sub">Select what you're shooting</div>
+      </div>
+    </div>
+    <div class="welcome-step">
+      <div class="welcome-step-num">02</div>
+      <div>
+        <div class="welcome-step-text">Talent &amp; Schedule</div>
+        <div class="welcome-step-sub">Number of models, dates, location</div>
+      </div>
+    </div>
+    <div class="welcome-step">
+      <div class="welcome-step-num">03</div>
+      <div>
+        <div class="welcome-step-text">Usage Rights</div>
+        <div class="welcome-step-sub">Where, how and how long</div>
+      </div>
+    </div>
+    <div class="welcome-step">
+      <div class="welcome-step-num">04</div>
+      <div>
+        <div class="welcome-step-text">Your Estimate</div>
+        <div class="welcome-step-sub">Download, email or negotiate</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="welcome-disclaimer">Figures are a guide — not final quotes</div>
+  <button class="welcome-cta" onclick="startApp()">Begin Estimate</button>
+</div>
+
+<!-- ═══════ APP ═══════ -->
+<div class="app hidden" id="app">
+
+  <header class="header">
+    <div class="logo">TARTAN</div>
+    <div class="header-meta">Estimate Tool</div>
+  </header>
+
+  <div class="progress" id="progressBar"></div>
+
+  <main class="main" id="mainContent"></main>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <button class="bottom-back" id="backBtn" onclick="prevStep()">Back</button>
+      <div class="bottom-total">
+        <div class="bottom-total-label">Estimate</div>
+        <div class="bottom-total-value" id="liveTotal">£0</div>
+      </div>
+      <button class="bottom-next" id="nextBtn" onclick="nextStep()">Next</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA & PRICING ENGINE
+// ═══════════════════════════════════════════════════════════════
+
+// Talent levels with current UK market BSF day rates
+const LEVELS = [
+  { id: 'newface', name: 'New Face', desc: 'Newly signed talent', bsf: 300 },
+  { id: 'developing', name: 'Developing', desc: '1–2 years experience', bsf: 500 },
+  { id: 'established', name: 'Established', desc: 'Strong portfolio', bsf: 750 },
+  { id: 'senior', name: 'Senior', desc: 'Top-tier campaign experience', bsf: 1100 },
+  { id: 'celebrity', name: 'Celebrity / Profile', desc: 'Public figure or face talent', bsf: 2500 }
+];
+
+// Project categories — multi-select
+const CATEGORIES = {
+  'Photography': [
+    { id: 'ecom', name: 'E-commerce' },
+    { id: 'cat', name: 'Catalogue' },
+    { id: 'look', name: 'Lookbook' },
+    { id: 'edit', name: 'Editorial' },
+    { id: 'comm_print', name: 'Commercial Print' },
+    { id: 'beauty', name: 'Beauty / Hair' },
+    { id: 'linger', name: 'Lingerie / Swim' },
+    { id: 'lifestyle', name: 'Lifestyle' },
+    { id: 'pack', name: 'Packaging' },
+    { id: 'corp_photo', name: 'Corporate / Brochure' },
+    { id: 'pr_photo', name: 'PR / Press' },
+    { id: 'stock', name: 'Stock Library' },
+    { id: 'advertorial', name: 'Advertorial' },
+    { id: 'fitness', name: 'Fitness / Sport' },
+    { id: 'food', name: 'Food / Beverage' },
+    { id: 'auto', name: 'Automotive' }
+  ],
+  'Film & Video': [
+    { id: 'tvc', name: 'TV Commercial' },
+    { id: 'online_comm', name: 'Online Commercial' },
+    { id: 'corp_film', name: 'Corporate Film' },
+    { id: 'social_vid', name: 'Social Video' },
+    { id: 'music_vid', name: 'Music Video' },
+    { id: 'branded', name: 'Branded Content' },
+    { id: 'training_vid', name: 'Training Video' },
+    { id: 'infomercial', name: 'Infomercial' },
+    { id: 'testimonial', name: 'Testimonial' },
+    { id: 'doc', name: 'Documentary' },
+    { id: 'ar_vr', name: 'AR / VR Content' }
+  ],
+  'Broadcast & Performance': [
+    { id: 'tv_walkon', name: 'TV Walk-on' },
+    { id: 'tv_extra', name: 'TV Featured Extra' },
+    { id: 'tv_support', name: 'TV Supporting Role' },
+    { id: 'film_walkon', name: 'Film Walk-on' },
+    { id: 'film_extra', name: 'Film Featured Extra' },
+    { id: 'film_support', name: 'Film Supporting Role' },
+    { id: 'tv_present', name: 'TV Presenting' },
+    { id: 'vo', name: 'Voice Over' },
+    { id: 'radio', name: 'Radio' },
+    { id: 'theatre', name: 'Theatre / Stage' }
+  ],
+  'Live & Events': [
+    { id: 'catwalk', name: 'Catwalk / Runway' },
+    { id: 'showroom', name: 'Showroom / Trade' },
+    { id: 'ambassador', name: 'Brand Ambassador' },
+    { id: 'promo', name: 'Promotional / Experiential' },
+    { id: 'appearance', name: 'Personal Appearance' },
+    { id: 'hosting', name: 'Hosting / MC' },
+    { id: 'corp_event', name: 'Corporate Event' },
+    { id: 'product_launch', name: 'Product Launch' },
+    { id: 'fashion_week', name: 'Fashion Week / Show' }
+  ],
+  'Digital & Social': [
+    { id: 'social_org', name: 'Organic Social' },
+    { id: 'social_paid', name: 'Paid Social' },
+    { id: 'influencer', name: 'Influencer / Creator' },
+    { id: 'digital_ads', name: 'Digital Advertising' },
+    { id: 'web_app', name: 'Website / App' },
+    { id: 'email_mkt', name: 'Email Marketing' },
+    { id: 'ugc', name: 'UGC Style Content' },
+    { id: 'podcast', name: 'Podcast Appearance' }
+  ]
+};
+
+// Project complexity multipliers (applied to BSF)
+const PROJECT_MULTIPLIERS = {
+  ecom: 1.0, cat: 1.0, look: 1.0, edit: 0.5, comm_print: 1.6, beauty: 1.4,
+  linger: 1.6, lifestyle: 1.0, pack: 1.3, corp_photo: 1.1, pr_photo: 0.7,
+  stock: 0.9, advertorial: 1.0, fitness: 1.1, food: 1.0, auto: 1.4,
+  tvc: 2.2, online_comm: 1.5, corp_film: 1.3, social_vid: 1.1, music_vid: 1.0,
+  branded: 1.4, training_vid: 1.0, infomercial: 1.5, testimonial: 1.1, doc: 1.0, ar_vr: 1.5,
+  tv_walkon: 0.6, tv_extra: 0.8, tv_support: 1.5, film_walkon: 0.7, film_extra: 0.9,
+  film_support: 1.6, tv_present: 2.0, vo: 1.0, radio: 0.8, theatre: 1.2,
+  catwalk: 0.8, showroom: 0.5, ambassador: 1.0, promo: 0.9, appearance: 1.2,
+  hosting: 1.3, corp_event: 1.0, product_launch: 1.2, fashion_week: 1.1,
+  social_org: 1.0, social_paid: 1.4, influencer: 1.3, digital_ads: 1.3,
+  web_app: 1.0, email_mkt: 0.9, ugc: 0.9, podcast: 0.8
+};
+
+// MAO-based usage rights — % of BSF added for 1 year, all media in territory
+// Uses simplified tiered structure based on https://modelagency.one/buyout
+const TERRITORIES = [
+  { id: 'scotland', name: 'Scotland Only', tier: 'local', baseFull: 1.30 },
+  { id: 'uk', name: 'United Kingdom', tier: 'national', baseFull: 2.26 },
+  { id: 'uk_ire', name: 'UK & Ireland', tier: 'national', baseFull: 2.60 },
+  { id: 'europe', name: 'Europe', tier: 'continental', baseFull: 11.01 },
+  { id: 'na', name: 'North America', tier: 'continental', baseFull: 11.59 },
+  { id: 'asia', name: 'Asia Pacific', tier: 'continental', baseFull: 10.79 },
+  { id: 'sa', name: 'South America', tier: 'continental', baseFull: 4.40 },
+  { id: 'africa', name: 'Africa', tier: 'continental', baseFull: 3.66 },
+  { id: 'worldwide', name: 'Worldwide', tier: 'global', baseFull: 23.00 }
+];
+
+// Media weighting — proportion of full buyout per media type (based on MAO data)
+// Print baseline = 1.0; others as proportional shares
+const MEDIA = [
+  { id: 'print', name: 'Print Media', desc: 'Magazines, brochures, packaging, POS', weight: 0.48 },
+  { id: 'broadcast', name: 'Broadcast & Cinema', desc: 'TV, cinema, streaming, OTT/VOD', weight: 0.73 },
+  { id: 'online', name: 'Online & Digital', desc: 'Websites, apps, banners, email', weight: 0.30 },
+  { id: 'social', name: 'Social Media', desc: 'Organic & paid social campaigns', weight: 0.29 },
+  { id: 'ooh', name: 'Out of Home', desc: 'Billboards, posters, transit, retail', weight: 0.40 },
+  { id: 'trade_b2b', name: 'Trade & B2B', desc: 'Trade fairs, B2B materials, internal', weight: 0.21 }
+];
+
+const DURATIONS = [
+  { id: '3m', name: '3 Months', mult: 0.40 },
+  { id: '6m', name: '6 Months', mult: 0.65 },
+  { id: '1y', name: '1 Year', mult: 1.00 },
+  { id: '2y', name: '2 Years', mult: 1.70 },
+  { id: '3y', name: '3 Years', mult: 2.30 },
+  { id: '5y', name: '5 Years', mult: 3.00 },
+  { id: 'perp', name: 'Perpetual Buyout', mult: 4.00 }
+];
+
+const AGENCY_PCT = 0.20;
+const RUSH_FEE_PER_MODEL = 50;
+const FITTING_FEE_PCT = 0.50;
+const TRAVEL_PER_MODEL_DAY = 150;
+const EXCLUSIVITY_PCT = 0.50;
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+
+const state = {
+  step: 1,
+  totalSteps: 5,
+  // Project
+  projectTypes: new Set(),
+  // Talent
+  levelIdx: 2,
+  models: 1,
+  shootDays: 1,
+  fittingDays: 0,
+  shootDate: '',
+  location: '',
+  brief: '',
+  // Usage
+  fullBuyout: false,
+  territoryId: 'uk',
+  mediaIds: new Set(),
+  durationId: '1y',
+  // Add-ons
+  rush: false,
+  exclusivity: false,
+  travel: false,
+  travelDetails: '',
+  overtime: 'standard',
+  // Client
+  clientName: '',
+  clientCompany: '',
+  clientEmail: '',
+  clientPhone: '',
+  // Negotiation
+  negotiationNote: '',
+  estimateRef: '',
+  // UI
+  emailSent: false,
+  negotiationSent: false
+};
+
+const STEP_TITLES = ['Project', 'Talent', 'Usage', 'Add-ons', 'Estimate'];
+
+// ═══════════════════════════════════════════════════════════════
+// PRICING ENGINE
+// ═══════════════════════════════════════════════════════════════
+
+function computeQuote() {
+  const level = LEVELS[state.levelIdx];
+  const baseBSF = level.bsf;
+
+  // Project complexity multiplier — average of selected types, weighted toward highest
+  let projMult = 1.0;
+  if (state.projectTypes.size > 0) {
+    const mults = [...state.projectTypes].map(id => PROJECT_MULTIPLIERS[id] || 1.0);
+    const max = Math.max(...mults);
+    const avg = mults.reduce((a, b) => a + b, 0) / mults.length;
+    projMult = (max * 0.6) + (avg * 0.4); // weighted blend
+  }
+
+  const adjustedBSF = baseBSF * projMult;
+  const totalBSF = adjustedBSF * state.models * state.shootDays;
+  const fittingFee = baseBSF * FITTING_FEE_PCT * state.fittingDays * state.models;
+
+  // Usage Rights
+  const territory = TERRITORIES.find(t => t.id === state.territoryId);
+  const duration = DURATIONS.find(d => d.id === state.durationId);
+  let usageFee = 0;
+  let usageBreakdown = [];
+
+  if (state.fullBuyout && territory) {
+    const fullPct = territory.baseFull * duration.mult;
+    usageFee = adjustedBSF * fullPct * state.models;
+    usageBreakdown.push({
+      label: `Full Buyout — ${territory.name}, ${duration.name}`,
+      value: usageFee
+    });
+  } else if (state.mediaIds.size > 0 && territory) {
+    // Sum media weights, multiply by territory full buyout, then by duration
+    let weightSum = 0;
+    state.mediaIds.forEach(id => {
+      const m = MEDIA.find(x => x.id === id);
+      if (m) weightSum += m.weight;
+    });
+    const usagePct = territory.baseFull * weightSum * duration.mult;
+    usageFee = adjustedBSF * usagePct * state.models;
+    const mediaNames = [...state.mediaIds].map(id => MEDIA.find(m => m.id === id)?.name).join(', ');
+    usageBreakdown.push({
+      label: `${mediaNames} — ${territory.name}, ${duration.name}`,
+      value: usageFee
+    });
+  }
+
+  const subtotal = totalBSF + fittingFee + usageFee;
+
+  // Add-ons
+  const rushFee = state.rush ? RUSH_FEE_PER_MODEL * state.models : 0;
+  const exclFee = state.exclusivity ? subtotal * EXCLUSIVITY_PCT : 0;
+  const travelFee = state.travel ? TRAVEL_PER_MODEL_DAY * state.models * state.shootDays : 0;
+
+  const netTotal = subtotal + rushFee + exclFee + travelFee;
+  const agencyFee = netTotal * AGENCY_PCT;
+  const grandTotal = netTotal + agencyFee;
+
+  return {
+    baseBSF, adjustedBSF, totalBSF, fittingFee, usageFee, usageBreakdown,
+    subtotal, rushFee, exclFee, travelFee, netTotal, agencyFee, grandTotal,
+    levelName: level.name, projMult,
+    territoryName: territory?.name || '',
+    durationName: duration?.name || '',
+    mediaList: state.fullBuyout ? 'Full Buyout' : [...state.mediaIds].map(id => MEDIA.find(m => m.id === id)?.name).filter(Boolean).join(', ')
+  };
+}
+
+const fmt = (n) => '£' + Math.round(n).toLocaleString('en-GB');
+
+// ═══════════════════════════════════════════════════════════════
+// VALIDATION
+// ═══════════════════════════════════════════════════════════════
+
+function canAdvance() {
+  if (state.step === 1) return state.projectTypes.size > 0;
+  if (state.step === 2) return state.shootDate && state.location.trim();
+  if (state.step === 3) return state.fullBuyout || state.mediaIds.size > 0;
+  if (state.step === 4) return true;
+  if (state.step === 5) return false; // final step
+  return true;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════════════════════════
+
+function startApp() {
+  document.getElementById('welcomeScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  state.estimateRef = 'TM-' + Date.now().toString(36).toUpperCase().slice(-6);
+  render();
+}
+
+function render() {
+  renderProgress();
+  renderStep();
+  renderBottomBar();
+}
+
+function renderProgress() {
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = STEP_TITLES.map((t, i) =>
+    `<div class="progress-step ${i + 1 <= state.step ? 'active' : ''}"></div>`
+  ).join('');
+}
+
+function renderBottomBar() {
+  const quote = computeQuote();
+  document.getElementById('liveTotal').textContent = fmt(quote.grandTotal);
+
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  backBtn.style.visibility = state.step > 1 ? 'visible' : 'hidden';
+
+  if (state.step === state.totalSteps) {
+    nextBtn.style.visibility = 'hidden';
+  } else {
+    nextBtn.style.visibility = 'visible';
+    nextBtn.disabled = !canAdvance();
+    nextBtn.textContent = 'Next';
+  }
+}
+
+function renderStep() {
+  const main = document.getElementById('mainContent');
+  main.innerHTML = '';
+  main.classList.remove('fade-in');
+  void main.offsetWidth;
+  main.classList.add('fade-in');
+
+  if (state.step === 1) main.appendChild(stepProject());
+  else if (state.step === 2) main.appendChild(stepTalent());
+  else if (state.step === 3) main.appendChild(stepUsage());
+  else if (state.step === 4) main.appendChild(stepAddons());
+  else if (state.step === 5) main.appendChild(stepEstimate());
+}
+
+// ─── STEP 1: Project Type ───────────────────────────────────────
+function stepProject() {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="step-header">
+      <div class="step-eyebrow">Step 01 of 04</div>
+      <div class="step-title">What are you <em>shooting?</em></div>
+      <div class="step-desc">Select all project types that apply. You can choose multiple — for example, a campaign with stills, video and social.</div>
+    </div>
+    <div id="projectChips"></div>
+  `;
+  const container = wrap.querySelector('#projectChips');
+  Object.entries(CATEGORIES).forEach(([group, items]) => {
+    const cat = document.createElement('div');
+    cat.className = 'chip-category';
+    cat.innerHTML = `<div class="chip-category-name">${group}</div><div class="chip-group"></div>`;
+    const group2 = cat.querySelector('.chip-group');
+    items.forEach(item => {
+      const chip = document.createElement('button');
+      chip.className = 'chip' + (state.projectTypes.has(item.id) ? ' active' : '');
+      chip.textContent = item.name;
+      chip.onclick = () => {
+        if (state.projectTypes.has(item.id)) state.projectTypes.delete(item.id);
+        else state.projectTypes.add(item.id);
+        render();
+      };
+      group2.appendChild(chip);
+    });
+    container.appendChild(cat);
+  });
+  return wrap;
+}
+
+// ─── STEP 2: Talent & Schedule ──────────────────────────────────
+function stepTalent() {
+  const wrap = document.createElement('div');
+  const level = LEVELS[state.levelIdx];
+  wrap.innerHTML = `
+    <div class="step-header">
+      <div class="step-eyebrow">Step 02 of 04</div>
+      <div class="step-title">Talent &amp; <em>schedule</em></div>
+      <div class="step-desc">Tell us about the talent you need and when you need them.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Experience Level</div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <div class="slider-label">${level.name} <span style="color: var(--sub); font-weight: 400;">— ${level.desc}</span></div>
+          <div class="slider-value">${fmt(level.bsf)}<span class="slider-value-sub">/day</span></div>
+        </div>
+        <div class="slider-track">
+          <input type="range" min="0" max="${LEVELS.length - 1}" value="${state.levelIdx}" id="levelSlider"/>
+        </div>
+        <div class="slider-tics">
+          ${LEVELS.map(l => `<span>${l.name.split(' ')[0]}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Booking Details</div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <div class="slider-label">Number of Models</div>
+          <div class="slider-value">${state.models}</div>
+        </div>
+        <div class="slider-track">
+          <input type="range" min="1" max="20" value="${state.models}" id="modelsSlider"/>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <div class="slider-label">Shoot Days</div>
+          <div class="slider-value">${state.shootDays}</div>
+        </div>
+        <div class="slider-track">
+          <input type="range" min="1" max="14" value="${state.shootDays}" id="daysSlider"/>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <div class="slider-label">Fitting / Prep Days</div>
+          <div class="slider-value">${state.fittingDays}</div>
+        </div>
+        <div class="slider-track">
+          <input type="range" min="0" max="5" value="${state.fittingDays}" id="fittingSlider"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Schedule &amp; Location</div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Shoot Date *</label>
+          <input class="input" type="date" id="shootDate" value="${state.shootDate}" min="${new Date().toISOString().split('T')[0]}"/>
+        </div>
+        <div class="field">
+          <label class="field-label">Location *</label>
+          <input class="input" type="text" id="location" placeholder="e.g. Glasgow, Edinburgh" value="${state.location}"/>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Project Brief</label>
+        <textarea class="textarea" id="brief" placeholder="A short description of the shoot, mood and any specific requirements">${state.brief}</textarea>
+      </div>
+    </div>
+  `;
+
+  // Bind sliders
+  wrap.querySelector('#levelSlider').oninput = (e) => { state.levelIdx = +e.target.value; render(); };
+  wrap.querySelector('#modelsSlider').oninput = (e) => { state.models = +e.target.value; render(); };
+  wrap.querySelector('#daysSlider').oninput = (e) => { state.shootDays = +e.target.value; render(); };
+  wrap.querySelector('#fittingSlider').oninput = (e) => { state.fittingDays = +e.target.value; render(); };
+
+  // Bind fields (no re-render on input to maintain focus)
+  wrap.querySelector('#shootDate').oninput = (e) => { state.shootDate = e.target.value; renderBottomBar(); };
+  wrap.querySelector('#location').oninput = (e) => { state.location = e.target.value; renderBottomBar(); };
+  wrap.querySelector('#brief').oninput = (e) => { state.brief = e.target.value; };
+
+  return wrap;
+}
+
+// ─── STEP 3: Usage Rights ───────────────────────────────────────
+function stepUsage() {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="step-header">
+      <div class="step-eyebrow">Step 03 of 04</div>
+      <div class="step-title">Usage <em>rights</em></div>
+      <div class="step-desc">Where the work will appear, how it will be used and for how long.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Buyout Type</div>
+      <div class="toggle-row ${state.fullBuyout ? 'active' : ''}" id="fullBuyoutToggle">
+        <div class="toggle-info">
+          <div class="toggle-name">Full Buyout</div>
+          <div class="toggle-desc">All media, all channels in selected territory. Best value if multiple media types are needed.</div>
+        </div>
+        <div class="toggle-switch"></div>
+      </div>
+    </div>
+
+    ${!state.fullBuyout ? `
+    <div class="section">
+      <div class="section-label">Media Channels *</div>
+      <div class="section-hint">Select each media type the work will appear in</div>
+      <div class="chip-group" id="mediaChips"></div>
+    </div>
+    ` : ''}
+
+    <div class="section">
+      <div class="section-label">Territory</div>
+      <div class="field">
+        <select class="select" id="territorySelect">
+          ${TERRITORIES.map(t => `<option value="${t.id}" ${state.territoryId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Duration</div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <div class="slider-label">Usage Period</div>
+          <div class="slider-value">${DURATIONS.find(d => d.id === state.durationId).name}</div>
+        </div>
+        <div class="slider-track">
+          <input type="range" min="0" max="${DURATIONS.length - 1}" value="${DURATIONS.findIndex(d => d.id === state.durationId)}" id="durationSlider"/>
+        </div>
+        <div class="slider-tics">
+          ${DURATIONS.map(d => `<span>${d.name.split(' ')[0]}${d.id === 'perp' ? '' : ''}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  wrap.querySelector('#fullBuyoutToggle').onclick = () => {
+    state.fullBuyout = !state.fullBuyout;
+    if (state.fullBuyout) state.mediaIds.clear();
+    render();
+  };
+
+  if (!state.fullBuyout) {
+    const mediaContainer = wrap.querySelector('#mediaChips');
+    MEDIA.forEach(m => {
+      const chip = document.createElement('button');
+      chip.className = 'chip' + (state.mediaIds.has(m.id) ? ' active' : '');
+      chip.innerHTML = m.name;
+      chip.title = m.desc;
+      chip.onclick = () => {
+        if (state.mediaIds.has(m.id)) state.mediaIds.delete(m.id);
+        else state.mediaIds.add(m.id);
+        render();
+      };
+      mediaContainer.appendChild(chip);
+    });
+  }
+
+  wrap.querySelector('#territorySelect').onchange = (e) => { state.territoryId = e.target.value; render(); };
+  wrap.querySelector('#durationSlider').oninput = (e) => {
+    state.durationId = DURATIONS[+e.target.value].id;
+    render();
+  };
+
+  return wrap;
+}
+
+// ─── STEP 4: Add-ons ────────────────────────────────────────────
+function stepAddons() {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="step-header">
+      <div class="step-eyebrow">Step 04 of 04</div>
+      <div class="step-title">Add-ons &amp; <em>your details</em></div>
+      <div class="step-desc">Any extras and your contact information.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Booking Add-ons</div>
+
+      <div class="toggle-row ${state.rush ? 'active' : ''}" id="rushToggle">
+        <div class="toggle-info">
+          <div class="toggle-name">Rush Booking</div>
+          <div class="toggle-desc">For shoots within 2 days of booking — £50 per model</div>
+        </div>
+        <div class="toggle-switch"></div>
+      </div>
+
+      <div class="toggle-row ${state.exclusivity ? 'active' : ''}" id="exclusivityToggle">
+        <div class="toggle-info">
+          <div class="toggle-name">Exclusivity</div>
+          <div class="toggle-desc">Talent prevented from working with competing brands during usage period (+50%)</div>
+        </div>
+        <div class="toggle-switch"></div>
+      </div>
+
+      <div class="toggle-row ${state.travel ? 'active' : ''}" id="travelToggle">
+        <div class="toggle-info">
+          <div class="toggle-name">Travel Required</div>
+          <div class="toggle-desc">Estimated £150 per model per day for travel beyond Central Belt</div>
+        </div>
+        <div class="toggle-switch"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Your Details</div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Full Name</label>
+          <input class="input" type="text" id="clientName" value="${state.clientName}" placeholder="Your name"/>
+        </div>
+        <div class="field">
+          <label class="field-label">Company</label>
+          <input class="input" type="text" id="clientCompany" value="${state.clientCompany}" placeholder="Brand or agency"/>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Email</label>
+          <input class="input" type="email" id="clientEmail" value="${state.clientEmail}" placeholder="you@company.com"/>
+        </div>
+        <div class="field">
+          <label class="field-label">Phone</label>
+          <input class="input" type="tel" id="clientPhone" value="${state.clientPhone}" placeholder="+44"/>
+        </div>
+      </div>
+    </div>
+  `;
+
+  wrap.querySelector('#rushToggle').onclick = () => { state.rush = !state.rush; render(); };
+  wrap.querySelector('#exclusivityToggle').onclick = () => { state.exclusivity = !state.exclusivity; render(); };
+  wrap.querySelector('#travelToggle').onclick = () => { state.travel = !state.travel; render(); };
+
+  wrap.querySelector('#clientName').oninput = (e) => state.clientName = e.target.value;
+  wrap.querySelector('#clientCompany').oninput = (e) => state.clientCompany = e.target.value;
+  wrap.querySelector('#clientEmail').oninput = (e) => state.clientEmail = e.target.value;
+  wrap.querySelector('#clientPhone').oninput = (e) => state.clientPhone = e.target.value;
+
+  return wrap;
+}
+
+// ─── STEP 5: Estimate ───────────────────────────────────────────
+function stepEstimate() {
+  const wrap = document.createElement('div');
+  const q = computeQuote();
+  const projectNames = [...state.projectTypes].map(id => {
+    for (const cat of Object.values(CATEGORIES)) {
+      const found = cat.find(p => p.id === id);
+      if (found) return found.name;
+    }
+    return null;
+  }).filter(Boolean);
+
+  wrap.innerHTML = `
+    <div class="step-header">
+      <div class="step-eyebrow">Your Estimate · ${state.estimateRef}</div>
+      <div class="step-title">Project <em>summary</em></div>
+    </div>
+
+    <div class="estimate-card">
+      <div class="estimate-eyebrow">Project Details</div>
+      <div class="estimate-line"><span class="estimate-line-name">Type</span><span class="estimate-line-value" style="text-align: right; max-width: 60%;">${projectNames.join(', ')}</span></div>
+      <div class="estimate-line"><span class="estimate-line-name">Date</span><span class="estimate-line-value">${state.shootDate || 'TBC'}</span></div>
+      <div class="estimate-line"><span class="estimate-line-name">Location</span><span class="estimate-line-value">${state.location || 'TBC'}</span></div>
+      <div class="estimate-line"><span class="estimate-line-name">Talent</span><span class="estimate-line-value">${state.models} × ${q.levelName}</span></div>
+      <div class="estimate-line"><span class="estimate-line-name">Days</span><span class="estimate-line-value">${state.shootDays} shoot${state.fittingDays > 0 ? ` + ${state.fittingDays} fitting` : ''}</span></div>
+
+      <div class="estimate-section">
+        <div class="estimate-section-name">Usage Rights</div>
+        <div class="estimate-line"><span class="estimate-line-name">Media</span><span class="estimate-line-value" style="text-align: right; max-width: 60%;">${q.mediaList || 'None selected'}</span></div>
+        <div class="estimate-line"><span class="estimate-line-name">Territory</span><span class="estimate-line-value">${q.territoryName}</span></div>
+        <div class="estimate-line"><span class="estimate-line-name">Duration</span><span class="estimate-line-value">${q.durationName}</span></div>
+      </div>
+
+      <div class="estimate-section">
+        <div class="estimate-section-name">Fee Breakdown</div>
+        <div class="estimate-line">
+          <span class="estimate-line-name">Day rate × ${state.models} model${state.models > 1 ? 's' : ''} × ${state.shootDays} day${state.shootDays > 1 ? 's' : ''}</span>
+          <span class="estimate-line-value">${fmt(q.totalBSF)}</span>
+        </div>
+        ${q.fittingFee > 0 ? `<div class="estimate-line"><span class="estimate-line-name">Fitting (${state.fittingDays} day${state.fittingDays > 1 ? 's' : ''})</span><span class="estimate-line-value">${fmt(q.fittingFee)}</span></div>` : ''}
+        ${q.usageFee > 0 ? `<div class="estimate-line"><span class="estimate-line-name">Usage rights</span><span class="estimate-line-value">${fmt(q.usageFee)}</span></div>` : ''}
+        ${q.rushFee > 0 ? `<div class="estimate-line"><span class="estimate-line-name">Rush booking</span><span class="estimate-line-value">${fmt(q.rushFee)}</span></div>` : ''}
+        ${q.exclFee > 0 ? `<div class="estimate-line"><span class="estimate-line-name">Exclusivity (50%)</span><span class="estimate-line-value">${fmt(q.exclFee)}</span></div>` : ''}
+        ${q.travelFee > 0 ? `<div class="estimate-line"><span class="estimate-line-name">Travel</span><span class="estimate-line-value">${fmt(q.travelFee)}</span></div>` : ''}
+        <div class="estimate-line" style="border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px;">
+          <span class="estimate-line-name">Subtotal</span>
+          <span class="estimate-line-value">${fmt(q.netTotal)}</span>
+        </div>
+        <div class="estimate-line">
+          <span class="estimate-line-name">Agency commission (20%)</span>
+          <span class="estimate-line-value">${fmt(q.agencyFee)}</span>
+        </div>
+      </div>
+
+      <div class="estimate-total">
+        <div class="estimate-total-label">Total</div>
+        <div class="estimate-total-value">${fmt(q.grandTotal)}</div>
+      </div>
+
+      <div class="estimate-disclaimer">
+        This is a guide estimate based on current market rates — not a final quote. All fees are confirmed by Tartan Models in writing prior to booking. Cancellation: 100% within 24hrs, 50% within 48hrs of shoot date. Overtime beyond 8 hours billed at 15% of day rate per hour.
+      </div>
+    </div>
+
+    ${state.emailSent || state.negotiationSent ? `
+      <div class="success-banner">${state.negotiationSent ? 'Negotiation Request Sent' : 'Estimate Sent to Agent'}</div>
+    ` : ''}
+
+    <div class="action-grid">
+      <button class="btn-primary" id="downloadBtn" ${!state.clientEmail ? 'disabled' : ''}>${state.clientEmail ? 'Download PDF' : 'Add Email to Download'}</button>
+      <button class="btn-secondary" id="emailBtn" ${!state.clientEmail ? 'disabled' : ''}>Email to Agent</button>
+    </div>
+
+    <div class="negotiation-card">
+      <label class="field-label">Need to Negotiate?</label>
+      <div style="font-size: 12px; color: var(--sub); margin-bottom: 14px; line-height: 1.5;">
+        If this estimate doesn't fit your budget, tell us what you're working with and we'll come back to you with options.
+      </div>
+      <textarea class="textarea" id="negotiationNote" placeholder="e.g. Our budget for this project is £X,XXX. We can be flexible on usage duration if needed.">${state.negotiationNote}</textarea>
+      <button class="btn-primary" id="negotiateBtn" style="margin-top: 16px;" ${!state.negotiationNote.trim() || !state.clientEmail ? 'disabled' : ''}>Send Negotiation Request</button>
+    </div>
+
+    <div class="footer-text">
+      Tartan Models Ltd · Third Floor, 3 Hill Street, New Town, Edinburgh EH2 3JP<br>
+      admin@tartanmodels.co.uk · 07494 783 887
+    </div>
+  `;
+
+  wrap.querySelector('#negotiationNote').oninput = (e) => {
+    state.negotiationNote = e.target.value;
+    wrap.querySelector('#negotiateBtn').disabled = !e.target.value.trim() || !state.clientEmail;
+  };
+
+  wrap.querySelector('#downloadBtn').onclick = () => generatePDF();
+  wrap.querySelector('#emailBtn').onclick = () => sendEmail(false);
+  wrap.querySelector('#negotiateBtn').onclick = () => sendEmail(true);
+
+  return wrap;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+
+function nextStep() {
+  if (!canAdvance()) return;
+  if (state.step < state.totalSteps) {
+    state.step++;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    render();
+  }
+}
+
+function prevStep() {
+  if (state.step > 1) {
+    state.step--;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    render();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PDF GENERATION (matches booking confirmation style)
+// ═══════════════════════════════════════════════════════════════
+
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const q = computeQuote();
+  const W = doc.internal.pageSize.getWidth();
+  const M = 50;
+  let y = 70;
+
+  // Helper to set fonts
+  const setF = (size, weight = 'normal', font = 'helvetica') => {
+    doc.setFont(font, weight);
+    doc.setFontSize(size);
+  };
+
+  // ─── HEADER ───
+  setF(24, 'bold');
+  doc.setCharSpace(8);
+  doc.text('TARTAN', M, y);
+  doc.setCharSpace(0);
+
+  setF(9, 'normal');
+  doc.setTextColor(110, 110, 115);
+  doc.text('PROJECT ESTIMATE', W - M, y - 12, { align: 'right' });
+  setF(14, 'bold');
+  doc.setTextColor(0, 0, 0);
+  doc.text(state.estimateRef, W - M, y + 6, { align: 'right' });
+
+  y += 28;
+
+  setF(8, 'normal');
+  doc.setTextColor(110, 110, 115);
+  doc.text('TARTAN MODELS LTD', M, y);
+  doc.text(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), W - M, y, { align: 'right' });
+  y += 12;
+  doc.text('Third Floor, 3 Hill Street, New Town', M, y);
+  y += 12;
+  doc.text('Edinburgh EH2 3JP', M, y);
+  y += 12;
+  doc.text('admin@tartanmodels.co.uk', M, y);
+  y += 12;
+  doc.text('07494 783 887', M, y);
+  y += 24;
+
+  // Divider
+  doc.setDrawColor(0, 0, 0);
+  doc.setLineWidth(0.8);
+  doc.line(M, y, W - M, y);
+  y += 30;
+
+  // Helper for sections
+  const section = (label) => {
+    setF(8, 'bold');
+    doc.setTextColor(110, 110, 115);
+    doc.setCharSpace(2);
+    doc.text(label.toUpperCase(), M, y);
+    doc.setCharSpace(0);
+    y += 14;
+    doc.setDrawColor(229, 229, 231);
+    doc.setLineWidth(0.4);
+    doc.line(M, y, W - M, y);
+    y += 14;
+  };
+
+  const row = (label, value, options = {}) => {
+    setF(9, 'normal');
+    doc.setTextColor(110, 110, 115);
+    doc.text(label, M, y);
+    setF(options.bold ? 10 : 9, options.bold ? 'bold' : 'normal');
+    doc.setTextColor(0, 0, 0);
+    const v = value || 'TBC';
+    const lines = doc.splitTextToSize(v, 320);
+    doc.text(lines, M + 130, y);
+    y += 14 + (lines.length - 1) * 11;
+  };
+
+  const moneyRow = (label, value, bold = false) => {
+    setF(9, 'normal');
+    doc.setTextColor(bold ? 0 : 60, bold ? 0 : 60, bold ? 0 : 60);
+    if (bold) setF(9, 'bold');
+    doc.text(label, M, y);
+    setF(bold ? 10 : 9, bold ? 'bold' : 'normal');
+    doc.setTextColor(0, 0, 0);
+    doc.text(value, W - M, y, { align: 'right' });
+    y += 14;
+  };
+
+  // ─── CLIENT ───
+  section('Client');
+  row('Name', state.clientName);
+  row('Company', state.clientCompany);
+  row('Email', state.clientEmail);
+  row('Phone', state.clientPhone);
+  y += 8;
+
+  // ─── PROJECT ───
+  section('Project Details');
+  const projectNames = [...state.projectTypes].map(id => {
+    for (const cat of Object.values(CATEGORIES)) {
+      const found = cat.find(p => p.id === id);
+      if (found) return found.name;
+    }
+    return null;
+  }).filter(Boolean).join(', ');
+  row('Type', projectNames);
+  row('Shoot Date', state.shootDate ? new Date(state.shootDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'TBC');
+  row('Location', state.location);
+  if (state.brief) row('Brief', state.brief);
+  y += 8;
+
+  // ─── TALENT ───
+  section('Talent');
+  row('Level', q.levelName);
+  row('Models', state.models.toString());
+  row('Shoot Days', state.shootDays.toString());
+  if (state.fittingDays > 0) row('Fitting Days', state.fittingDays.toString());
+  y += 8;
+
+  // ─── USAGE ───
+  section('Usage Rights');
+  row('Media', q.mediaList || 'None selected');
+  row('Territory', q.territoryName);
+  row('Duration', q.durationName);
+  y += 8;
+
+  // Check page break
+  if (y > 650) { doc.addPage(); y = 70; }
+
+  // ─── FEES ───
+  section('Fees');
+  moneyRow(`Day rate × ${state.models} model${state.models > 1 ? 's' : ''} × ${state.shootDays} day${state.shootDays > 1 ? 's' : ''}`, fmt(q.totalBSF));
+  if (q.fittingFee > 0) moneyRow(`Fitting (${state.fittingDays} day${state.fittingDays > 1 ? 's' : ''})`, fmt(q.fittingFee));
+  if (q.usageFee > 0) moneyRow('Usage rights', fmt(q.usageFee));
+  if (q.rushFee > 0) moneyRow('Rush booking', fmt(q.rushFee));
+  if (q.exclFee > 0) moneyRow('Exclusivity (50%)', fmt(q.exclFee));
+  if (q.travelFee > 0) moneyRow('Travel', fmt(q.travelFee));
+
+  doc.setDrawColor(229, 229, 231);
+  doc.setLineWidth(0.4);
+  doc.line(M, y - 4, W - M, y - 4);
+  y += 8;
+
+  moneyRow('Subtotal', fmt(q.netTotal));
+  moneyRow('Agency commission (20%)', fmt(q.agencyFee));
+
+  y += 4;
+  doc.setDrawColor(0, 0, 0);
+  doc.setLineWidth(1.2);
+  doc.line(M, y, W - M, y);
+  y += 20;
+
+  setF(10, 'bold');
+  doc.setCharSpace(2);
+  doc.setTextColor(0, 0, 0);
+  doc.text('ESTIMATED TOTAL', M, y);
+  doc.setCharSpace(0);
+  setF(18, 'bold');
+  doc.text(fmt(q.grandTotal), W - M, y + 2, { align: 'right' });
+  y += 32;
+
+  // ─── TERMS / DISCLAIMER ───
+  if (y > 700) { doc.addPage(); y = 70; }
+  section('Important');
+  setF(8, 'normal');
+  doc.setTextColor(60, 60, 60);
+  const terms = [
+    'This is a guide estimate based on current market rates and is not a final quote.',
+    'All final fees are confirmed by Tartan Models in writing prior to booking confirmation.',
+    'Cancellation: 100% of booking fee within 24 hours of shoot date; 50% within 48 hours.',
+    'Overtime beyond 8 hours is billed at 15% of the day rate per hour.',
+    'Payment is due within 30 days of invoice.',
+    'Rates exclude VAT where applicable.'
+  ];
+  terms.forEach(t => {
+    const lines = doc.splitTextToSize('• ' + t, W - M * 2);
+    doc.text(lines, M, y);
+    y += lines.length * 12;
+  });
+
+  if (state.negotiationNote.trim()) {
+    y += 12;
+    section('Negotiation Note from Client');
+    setF(9, 'normal');
+    doc.setTextColor(0, 0, 0);
+    const noteLines = doc.splitTextToSize(state.negotiationNote, W - M * 2);
+    doc.text(noteLines, M, y);
+    y += noteLines.length * 12;
+  }
+
+  // ─── FOOTER ───
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setDrawColor(229, 229, 231);
+    doc.setLineWidth(0.4);
+    doc.line(M, pageHeight - 50, W - M, pageHeight - 50);
+    setF(7, 'normal');
+    doc.setTextColor(110, 110, 115);
+    doc.text('TARTAN MODELS LTD — Third Floor, 3 Hill Street, New Town, Edinburgh EH2 3JP', W / 2, pageHeight - 36, { align: 'center' });
+    doc.text('admin@tartanmodels.co.uk — 07494 783 887', W / 2, pageHeight - 26, { align: 'center' });
+    setF(7, 'normal');
+    doc.text('This estimate is a guide only. All figures subject to confirmation.', W / 2, pageHeight - 14, { align: 'center' });
+  }
+
+  const filename = `Tartan_Estimate_${state.estimateRef}.pdf`;
+  doc.save(filename);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EMAIL
+// ═══════════════════════════════════════════════════════════════
+
+function buildEmailBody(isNegotiation) {
+  const q = computeQuote();
+  const projectNames = [...state.projectTypes].map(id => {
+    for (const cat of Object.values(CATEGORIES)) {
+      const found = cat.find(p => p.id === id);
+      if (found) return found.name;
+    }
+  }).filter(Boolean).join(', ');
+
+  const lines = [
+    `${isNegotiation ? 'NEGOTIATION REQUEST' : 'ESTIMATE REQUEST'}`,
+    `Reference: ${state.estimateRef}`,
+    ``,
+    `CLIENT`,
+    `Name: ${state.clientName || 'N/A'}`,
+    `Company: ${state.clientCompany || 'N/A'}`,
+    `Email: ${state.clientEmail || 'N/A'}`,
+    `Phone: ${state.clientPhone || 'N/A'}`,
+    ``,
+    `PROJECT`,
+    `Type: ${projectNames}`,
+    `Date: ${state.shootDate || 'TBC'}`,
+    `Location: ${state.location || 'TBC'}`,
+    state.brief ? `Brief: ${state.brief}` : null,
+    ``,
+    `TALENT`,
+    `Level: ${q.levelName}`,
+    `Models: ${state.models}`,
+    `Shoot Days: ${state.shootDays}`,
+    state.fittingDays > 0 ? `Fitting Days: ${state.fittingDays}` : null,
+    ``,
+    `USAGE`,
+    `Media: ${q.mediaList || 'None'}`,
+    `Territory: ${q.territoryName}`,
+    `Duration: ${q.durationName}`,
+    ``,
+    `ADD-ONS`,
+    state.rush ? `- Rush Booking (£${RUSH_FEE_PER_MODEL} × ${state.models})` : null,
+    state.exclusivity ? `- Exclusivity (+50%)` : null,
+    state.travel ? `- Travel Required` : null,
+    ``,
+    `FEES`,
+    `Day Rate Total: ${fmt(q.totalBSF)}`,
+    q.fittingFee > 0 ? `Fitting: ${fmt(q.fittingFee)}` : null,
+    q.usageFee > 0 ? `Usage: ${fmt(q.usageFee)}` : null,
+    q.rushFee > 0 ? `Rush: ${fmt(q.rushFee)}` : null,
+    q.exclFee > 0 ? `Exclusivity: ${fmt(q.exclFee)}` : null,
+    q.travelFee > 0 ? `Travel: ${fmt(q.travelFee)}` : null,
+    `Subtotal: ${fmt(q.netTotal)}`,
+    `Agency (20%): ${fmt(q.agencyFee)}`,
+    ``,
+    `ESTIMATED TOTAL: ${fmt(q.grandTotal)}`,
+    ``,
+    isNegotiation ? `NEGOTIATION NOTE` : '',
+    isNegotiation ? state.negotiationNote : '',
+    ``,
+    `--`,
+    `Generated by Tartan Models Estimate Tool`
+  ].filter(l => l !== null);
+
+  return lines.join('\n');
+}
+
+function sendEmail(isNegotiation) {
+  const subject = encodeURIComponent(
+    `${isNegotiation ? 'Negotiation' : 'Estimate'} Request — ${state.clientCompany || state.clientName || 'New Enquiry'} — ${state.estimateRef}`
+  );
+  const body = encodeURIComponent(buildEmailBody(isNegotiation));
+  window.location.href = `mailto:admin@tartanmodels.co.uk?subject=${subject}&body=${body}`;
+
+  if (isNegotiation) state.negotiationSent = true;
+  else state.emailSent = true;
+
+  setTimeout(() => render(), 300);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INITIAL RENDER (do not run welcome render until clicked)
+// ═══════════════════════════════════════════════════════════════
+// App stays on welcome screen until user clicks "Begin Estimate"
+</script>
+
+</body>
+</html>
